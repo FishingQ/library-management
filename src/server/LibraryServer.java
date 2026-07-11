@@ -12,6 +12,7 @@ public class LibraryServer {
     private ServerSocket serverSocket;
     private ExecutorService threadPool;
     private BookService bookService;
+    private UserService userService;
     private AtomicInteger clientCounter;
     private volatile boolean running;
 
@@ -19,6 +20,7 @@ public class LibraryServer {
         this.port = port;
         this.threadPool = Executors.newCachedThreadPool();
         this.bookService = new BookService();
+        this.userService = new UserService();
         this.clientCounter = new AtomicInteger(0);
     }
 
@@ -35,7 +37,7 @@ public class LibraryServer {
             while (running) {
                 Socket clientSocket = serverSocket.accept();
                 int cid = clientCounter.incrementAndGet();
-                threadPool.execute(new ClientHandler(clientSocket, bookService, cid));
+                threadPool.execute(new ClientHandler(clientSocket, bookService, userService, cid));
             }
         } catch (IOException e) {
             if (running) {

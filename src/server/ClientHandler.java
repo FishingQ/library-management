@@ -8,11 +8,13 @@ import java.util.List;
 public class ClientHandler implements Runnable {
     private Socket socket;
     private BookService bookService;
+    private UserService userService;
     private int clientId;
 
-    public ClientHandler(Socket socket, BookService bookService, int clientId) {
+    public ClientHandler(Socket socket, BookService bookService, UserService userService, int clientId) {
         this.socket = socket;
         this.bookService = bookService;
+        this.userService = userService;
         this.clientId = clientId;
     }
 
@@ -99,6 +101,54 @@ public class ClientHandler implements Runnable {
                     String keyword = (String) request.getData();
                     List<Book> list = bookService.searchByAuthor(keyword);
                     return new Response(true, "查询到 " + list.size() + " 条记录", list);
+                }
+
+                case LOGIN: {
+                    // data 是 String[]: [username, password]
+                    String[] credentials = (String[]) request.getData();
+                    User user = userService.login(credentials[0], credentials[1]);
+                    if (user != null) {
+                        return new Response(true, "登录成功！欢迎 " + user.getUsername(), user);
+                    } else {
+                        return new Response(false, "登录失败，用户名或密码错误！");
+                    }
+                }
+
+                case REGISTER: {
+                    // data 是 String[]: [username, password, email]
+                    String[] regInfo = (String[]) request.getData();
+                    User newUser = new User();
+                    newUser.setUsername(regInfo[0]);
+                    newUser.setPasswordHash(regInfo[1]); // 原始密码，UserService 会哈希
+                    newUser.setEmail(regInfo.length > 2 ? regInfo[2] : "");
+                    boolean ok = userService.register(newUser);
+                    return new Response(ok, ok ? "注册成功！请登录。" : "注册失败，用户名可能已存在！");
+                }
+
+                case BATCH_ADD: {
+                    @SuppressWarnings("unchecked")
+                    List<Book> books = (List<Book>) request.getData();
+                    int count = bookService.batchAddBooks(books);
+                    return new Response(count > 0, "成功添加 " + count + " 本图书，共 " + books.size() + " 本");
+                }
+
+                case BATCH_DELETE: {
+                    @SuppressWarnings("unchecked")
+                    List<Integer> ids = (List<Integer>) request.getData();
+                    int count = bookService.batchDeleteBooks(ids);
+                    return new Response(count > 0, "成功删除 " + count + " 本图书");
+                }
+
+                case EXPORT_EXCEL: {
+                    String filePath = (String) request.getData();
+                    boolean ok = bookService.exportToExcel(filePath);
+                    return new Response(ok, ok ? "Excel 导出成功！" : "Excel 导出失败，请检查文件路径");
+                }
+
+                case IMPORT_EXCEL: {
+                    String filePath = (String) request.getData();
+                    int count = bookService.importFromExcel(filePath);
+                    return new Response(count > 0, "成功从 Excel 导入 " + count + " 本图书", count);
                 }
 
                 case EXIT:
