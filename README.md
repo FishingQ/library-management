@@ -33,8 +33,6 @@
 ```
 TestJava/
 ├── README.md                       # 项目开发文档
-├── TestConnection.java             # 客户端-服务端连通性测试
-├── TestDBDirect.java               # 数据库直连测试
 ├── booklist.txt                    # 图书数据文本导出（每次写操作自动更新）
 ├── start-server.bat                # Windows 服务端一键编译+启动脚本
 ├── start-client.bat                # Windows 客户端一键编译+启动脚本
@@ -214,26 +212,6 @@ CREATE TABLE book (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-## 🧪 测试
-
-项目包含两个独立测试类，位于根目录：
-
-| 测试文件 | 说明 |
-|---------|------|
-| `TestConnection.java` | 测试客户端-服务端完整通信链路（连接 → 查询 → 打印结果） |
-| `TestDBDirect.java` | 测试数据库直连（验证 MySQL 连接和 `DataConnect` 配置） |
-
-运行方式：
-```bash
-# 数据库直连测试
-javac -cp "src/lib/mysql-connector-j-8.0.33.jar" TestDBDirect.java src/dbConnect/*.java
-java -cp ".;src/lib/mysql-connector-j-8.0.33.jar;src" TestDBDirect
-
-# 客户端-服务端通信测试（需先启动服务端）
-javac -d out/production/TestJava TestConnection.java src/client/*.java src/common/*.java
-java -cp "out/production/TestJava" TestConnection
-```
-
 ## ⚠ 常见问题
 
 **Q: 客户端连接失败？**
@@ -253,7 +231,6 @@ java -cp "out/production/TestJava" TestConnection
 
 **Q: 加载图书列表失败？**
 - 检查客户端 UI 弹出的错误提示，按提示排查 MySQL 服务、数据库是否存在、用户名密码是否正确
-- 运行 `TestDBDirect` 验证数据库连接
 
 ## 📄 许可证
 

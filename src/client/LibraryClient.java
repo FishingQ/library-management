@@ -139,6 +139,56 @@ public class LibraryClient {
         return java.util.Collections.emptyList();
     }
 
+
+    public Response login(String username, String password) {
+        try {
+            return sendRequest(new Request(Command.LOGIN, new String[]{username, password}));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
+    public Response register(String username, String password, String email) {
+        try {
+            return sendRequest(new Request(Command.REGISTER, new String[]{username, password, email}));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
+
+    public Response batchAddBooks(List<Book> books) {
+        try {
+            return sendRequest(new Request(Command.BATCH_ADD, books));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
+    public Response batchDeleteBooks(List<Integer> ids) {
+        try {
+            return sendRequest(new Request(Command.BATCH_DELETE, ids));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
+    public Response exportExcel(String filePath) {
+        try {
+            return sendRequest(new Request(Command.EXPORT_EXCEL, filePath));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
+    public Response importExcel(String filePath) {
+        try {
+            return sendRequest(new Request(Command.IMPORT_EXCEL, filePath));
+        } catch (Exception e) {
+            return new Response(false, "网络错误: " + e.getMessage());
+        }
+    }
+
     public void exit() {
         try {
             sendRequest(new Request(Command.EXIT));

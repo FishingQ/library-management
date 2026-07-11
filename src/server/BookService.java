@@ -164,6 +164,101 @@ public class BookService {
         }
         return list;
     }
+    // ── 批量添加图书 ──
+    public int batchAddBooks(List<Book> books) {
+        String sql = "INSERT INTO book (bookname, author, price, isbn, publisher, quantity) VALUES (?, ?, ?, ?, ?, ?)";
+        Connection conn = null;
+        PreparedStatement ps = null;
+        try {
+            conn = DataConnect.getConnection();
+            if (conn == null) return 0;
+            conn.setAutoCommit(false);
+            ps = conn.prepareStatement(sql);
+            for (Book book : books) {
+                ps.setString(1, book.getBookname());
+                ps.setString(2, book.getAuthor());
+                ps.setDouble(3, book.getPrice());
+                ps.setString(4, book.getIsbn());
+                ps.setString(5, book.getPublisher());
+                ps.setInt(6, book.getQuantity());
+                ps.addBatch();
+            }
+            int[] results = ps.executeBatch();
+            conn.commit();
+            int count = 0;
+            for (int r : results) {
+                if (r > 0) count++;
+            }
+            if (count > 0) saveToFile();
+            return count;
+        } catch (SQLException e) {
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+            }
+            e.printStackTrace();
+            return 0;
+        } finally {
+            DataConnect.close(conn, ps, null);
+        }
+    }
+
+    // ── 批量删除图书 ──
+    public int batchDeleteBooks(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return 0;
+        StringBuilder sqlBuilder = new StringBuilder("DELETE FROM book WHERE id IN (");
+        for (int i = 0; i < ids.size(); i++) {
+            sqlBuilder.append(i == 0 ? "?" : ",?");
+        }
+        sqlBuilder.append(")");
+        String sql = sqlBuilder.toString();
+
+        Connection conn = null;
+        PreparedStatement ps = null;
+        try {
+            conn = DataConnect.getConnection();
+            if (conn == null) return 0;
+            ps = conn.prepareStatement(sql);
+            for (int i = 0; i < ids.size(); i++) {
+                ps.setInt(i + 1, ids.get(i));
+            }
+            int count = ps.executeUpdate();
+            if (count > 0) saveToFile();
+            return count;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
+        } finally {
+            DataConnect.close(conn, ps, null);
+        }
+    }
+
+    // ── Excel 导出 ──
+    public boolean exportToExcel(String filePath) {
+        try {
+            List<Book> books = searchAll();
+            ExcelUtil.exportToExcel(books, filePath);
+            System.out.println("[BookService] Excel 导出成功: " + filePath + "，共 " + books.size() + " 条");
+            return true;
+        } catch (Exception e) {
+            System.err.println("[BookService] Excel 导出失败: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // ── Excel 导入 ──
+    public int importFromExcel(String filePath) {
+        try {
+            List<Book> books = ExcelUtil.importFromExcel(filePath);
+            if (books.isEmpty()) return 0;
+            return batchAddBooks(books);
+        } catch (Exception e) {
+            System.err.println("[BookService] Excel 导入失败: " + e.getMessage());
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
     public List<Book> searchByAuthor(String keyword) {
         List<Book> list = new ArrayList<>();
         String sql = "SELECT * FROM book WHERE author LIKE ?";

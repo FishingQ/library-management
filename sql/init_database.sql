@@ -16,7 +16,21 @@ CREATE TABLE IF NOT EXISTS book (
     quantity    INT           NOT NULL DEFAULT 1 COMMENT '库存数量'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='图书信息表';
 
--- 3. 插入示例数据
+-- 3. 创建用户表
+CREATE TABLE IF NOT EXISTS users (
+    id              INT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
+    username        VARCHAR(50)  NOT NULL UNIQUE COMMENT '用户名',
+    password_hash   VARCHAR(128) NOT NULL COMMENT '密码哈希(SHA-256)',
+    email           VARCHAR(100) DEFAULT '' COMMENT '邮箱',
+    role            VARCHAR(20)  DEFAULT 'user' COMMENT '角色: admin/user',
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户信息表';
+
+-- 4. 插入默认管理员账户 (密码: admin123)
+INSERT INTO users (username, password_hash, email, role) VALUES
+('admin', 'af18d507c34be108307fba7a8f97ee0c1ad068493138de166c304856af992fdb', 'admin@library.com', 'admin');
+
+-- 5. 插入示例图书数据
 INSERT INTO book (bookname, author, price, isbn, publisher, quantity) VALUES
 ('红楼梦', '曹雪芹', 59.80, '978-7-02-000220-7', '人民文学出版社', 10),
 ('三国演义', '罗贯中', 45.00, '978-7-02-000221-4', '人民文学出版社', 8),
